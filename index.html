@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Commandez votre gaz domestique rapidement - B6 et B12">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231A73E8'/><text x='50' y='65' text-anchor='middle' fill='white' font-size='50' font-family='system-ui'>🛢️</text></svg>">
+  <title>GasOrder - Commande de gaz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #1A73E8;
+      --primary-hover: #1557B0;
+      --whatsapp: #25D366;
+      --whatsapp-hover: #1da851;
+      --bg: #FFFFFF;
+      --surface: #F5F5F7;
+      --text-primary: #1A1A1A;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --green-bg: #D1FAE5;
+      --green-text: #065F46;
+      --blue-bg: #DBEAFE;
+      --blue-text: #1E40AF;
+      --grey-bg: #F3F4F6;
+      --disabled-bg: #E5E7EB;
+      --radius: 4px;
+      --font-xs: 0.8125rem;
+      --font-sm: 0.875rem;
+      --font-base: 1rem;
+      --font-lg: 1.125rem;
+      --font-xl: 1.5rem;
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+      --tab-height: 56px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: var(--font-base);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--tab-height) + var(--safe-bottom) + var(--spacing-sm));
+    }
+
+    /* Offline Banner */
+    .offline-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      font-size: var(--font-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-xs);
+      z-index: 1000;
+      transform: translateY(-100%);
+      transition: transform 0.2s ease;
+    }
+    .offline-banner.visible {
+      transform: translateY(0);
+    }
+    body.offline .offline-banner {
+      transform: translateY(0);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      padding: var(--spacing-md);
+      padding-top: var(--spacing-lg);
+      animation: fadeIn 0.2s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+    body.offline .screen {
+      padding-top: calc(var(--spacing-lg) + 32px);
+      transition: padding-top 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--tab-height) + var(--safe-bottom));
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 900;
+      padding-bottom: var(--safe-bottom);
+    }
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-size: var(--font-xs);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+    }
+    .tab-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Gear icon */
+    .gear-btn {
+      position: absolute;
+      top: var(--spacing-md);
+      right: var(--spacing-md);
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      z-index: 10;
+    }
+
+    /* Headers */
+    h1 {
+      font-size: var(--font-xl);
+      font-weight: 600;
+      margin-bottom: var(--spacing-md);
+      line-height: 1.2;
+    }
+    h2 {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      margin-bottom: var(--spacing-sm);
+      line-height: 1.2;
+    }
+    h3 {
+      font-size: var(--font-base);
+      font-weight: 600;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    /* Quick Order Cards */
+    .quick-order {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+    }
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--spacing-md);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .quick-card:active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+    }
+    .quick-card .size-icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--spacing-xs);
+    }
+    .quick-card .weight {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+    }
+    .quick-card .price {
+      font-size: var(--font-lg);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: var(--spacing-xs);
+    }
+    .popular-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--primary);
+      color: white;
+      font-size: 0.625rem;
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      font-weight: 500;
+    }
+
+    /* Brand Grid Toggle */
+    .brand-toggle {
+      display: block;
+      width: 100%;
+      padding: var(--spacing-sm) var(--spacing-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-align: center;
+      color: var(--primary);
+      font-size: var(--font-sm);
+      cursor: pointer;
+      margin-bottom: var(--spacing-md);
+      font-weight: 500;
+    }
+    .brand-section {
+      display: none;
+      margin-bottom: var(--spacing-md);
+    }
+    .brand-section.open {
+      display: block;
+    }
+
+    /* Size tabs for brand grid */
+    .size-tabs {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-md);
+    }
+    .size-tab {
+      flex: 1;
+      padding: var(--spacing-sm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      text-align: center;
+      cursor: pointer;
+      font-size: var(--font-sm);
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .size-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Brand Grid */
+    .brand-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-md);
+    }
+    .brand-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .brand-card:active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+    }
+    .brand-card .img-container {
+      width: 100%;
+      height: 100px;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-card .img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .brand-card .img-container img.loaded {
+      opacity: 1;
+    }
+    .brand-card .img-container .skeleton {
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+    }
+    .brand-card .img-container .fallback-initial {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--surface);
+    }
+    .brand-card .info {
+      padding: var(--spacing-sm);
+      text-align: center;
+    }
+    .brand-card .brand-name {
+      font-size: var(--font-sm);
+      font-weight: 500;
+    }
+    .brand-card .brand-price {
+      font-size: var(--font-base);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Bottom Sheet Overlay */
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 1100;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .sheet-overlay.open {
+      display: block;
+    }
+    .bottom-sheet {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-radius: var(--radius) var(--radius) 0 0;
+      z-index: 1101;
+      max-height: 60vh;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: var(--spacing-md);
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+    }
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: #D1D5DB;
+      border-radius: 2px;
+      margin: 0 auto var(--spacing-sm);
+    }
+    .sheet-close {
+      position: absolute;
+      top: var(--spacing-sm);
+      right: var(--spacing-sm);
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: none;
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+    }
+    .sheet-brand-img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      margin: 0 auto var(--spacing-sm);
+      display: block;
+      background: var(--surface);
+    }
+    .sheet-brand-name {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: var(--spacing-xs);
+    }
+    .sheet-brand-price {
+      text-align: center;
+      font-weight: 700;
+      font-size: var(--font-lg);
+      color: var(--primary);
+      margin-bottom: var(--spacing-md);
+    }
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+    }
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-value {
+      font-size: var(--font-xl);
+      font-weight: 600;
+      min-width: 40px;
+      text-align: center;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: var(--font-base);
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:active {
+      background: var(--primary-hover);
+    }
+    .btn-whatsapp {
+      background: var(--disabled-bg);
+      color: var(--text-secondary);
+    }
+    .btn-whatsapp.active {
+      background: var(--whatsapp);
+      color: white;
+    }
+    .btn-whatsapp.active:active {
+      background: var(--whatsapp-hover);
+    }
+    .btn-outline {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    .btn-danger {
+      background: var(--bg);
+      border: 1px solid var(--error);
+      color: var(--error);
+    }
+
+    /* Cart Badge */
+    .cart-icon-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      background: var(--primary);
+      color: white;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .cart-badge.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .cart-badge.bounce {
+      animation: badgeBounce 0.4s ease;
+    }
+    @keyframes badgeBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.4); }
+      60% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) translateY(8px);
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: var(--font-sm);
+      z-index: 2000;
+      opacity: 0;
+      transition: all 0.2s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) translateY(0);
+    }
+
+    /* Card sections (Recap) */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-sm);
+    }
+    .card-title {
+      font-size: var(--font-xs);
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: var(--spacing-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+    }
+    .total-section {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--font-sm);
+      margin-bottom: var(--spacing-xs);
+    }
+    .total-row.final {
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      padding-top: var(--spacing-sm);
+      margin-top: var(--spacing-sm);
+    }
+
+    /* Radio group */
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm) 0;
+      cursor: pointer;
+      font-size: var(--font-sm);
+    }
+    .radio-group input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+    }
+    .helper-text {
+      font-size: var(--font-xs);
+      color: var(--amber-text);
+      margin-top: var(--spacing-xs);
+    }
+
+    /* Status badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      font-size: var(--font-xs);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge-pending { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-sent { background: var(--blue-bg); color: var(--blue-text); }
+    .badge-paid { background: var(--green-bg); color: var(--green-text); }
+    .badge-delivered { background: var(--green-bg); color: var(--green-text); }
+    .badge-cancelled { background: var(--grey-bg); color: var(--text-secondary); }
+
+    /* Order item */
+    .order-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-sm);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .order-item:active {
+      border-color: var(--primary);
+    }
+    .order-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xs);
+    }
+    .order-item-date {
+      font-size: var(--font-xs);
+      color: var(--text-secondary);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-xl) var(--spacing-md);
+    }
+    .empty-state .emoji {
+      font-size: 64px;
+      opacity: 0.4;
+      margin-bottom: var(--spacing-md);
+    }
+    .empty-state p {
+      color: var(--text-secondary);
+      margin-bottom: var(--spacing-md);
+    }
+
+    /* Profile modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: var(--spacing-lg);
+      width: 90%;
+      max-width: 400px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal h2 {
+      margin-bottom: var(--spacing-md);
+    }
+    .form-group {
+      margin-bottom: var(--spacing-md);
+    }
+    .form-group label {
+      display: block;
+      font-size: var(--font-sm);
+      font-weight: 500;
+      margin-bottom: var(--spacing-xs);
+      color: var(--text-secondary);
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: var(--font-base);
+      font-family: inherit;
+      background: var(--bg);
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    /* Map container */
+    .map-container {
+      width: 100%;
+      height: 200px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: var(--spacing-sm);
+      overflow: hidden;
+      position: relative;
+    }
+    .map-container iframe {
+      border: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Support list */
+    .support-list {
+      list-style: none;
+    }
+    .support-list li {
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--border);
+      font-size: var(--font-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .support-list li:last-child {
+      border-bottom: none;
+    }
+    .support-list .label {
+      color: var(--text-secondary);
+    }
+    .support-list .value {
+      font-weight: 500;
+    }
+
+    /* Loading spinner on button */
+    .btn-loading {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      justify-content: center;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Desktop tweaks */
+    @media (min-width: 768px) {
+      body {
+        max-width: 480px;
+        margin: 0 auto;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Offline Banner -->
+  <div class="offline-banner" id="offlineBanner">⚠️ Vous êtes hors ligne</div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Bottom Sheet Overlay -->
+  <div class="sheet-overlay" id="sheetOverlay"></div>
+
+  <!-- Bottom Sheet -->
+  <div class="bottom-sheet" id="bottomSheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" id="sheetClose">✕</button>
+    <img class="sheet-brand-img" id="sheetBrandImg" src="" alt="" loading="lazy">
+    <div class="sheet-brand-name" id="sheetBrandName"></div>
+    <div class="sheet-brand-price" id="sheetBrandPrice"></div>
+    <div class="qty-stepper">
+      <button class="qty-btn" id="qtyMinus">−</button>
+      <span class="qty-value" id="qtyValue">1</span>
+      <button class="qty-btn" id="qtyPlus">+</button>
+    </div>
+    <button class="btn btn-primary" id="sheetAddBtn">Ajouter au panier</button>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-overlay" id="profileModalOverlay">
+    <div class="modal" id="profileModal">
+      <h2>Mon profil</h2>
+      <div class="form-group">
+        <label for="profileName">Nom</label>
+        <input type="text" id="profileName" placeholder="Votre nom">
+      </div>
+      <div class="form-group">
+        <label for="profilePhone">Téléphone</label>
+        <input type="tel" id="profilePhone" placeholder="05 XX XX XX XX">
+      </div>
+      <div class="form-group">
+        <label for="profileQuartier">Quartier / Commune</label>
+        <input type="text" id="profileQuartier" placeholder="Ex: Cocody">
+      </div>
+      <div class="form-group">
+        <label for="profileRue">Rue / Lot</label>
+        <input type="text" id="profileRue" placeholder="Ex: Rue 12">
+      </div>
+      <div class="form-group">
+        <label for="profileIndications">Indications supplémentaires</label>
+        <textarea id="profileIndications" placeholder="Couleur du portail, bâtiment..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Position GPS</label>
+        <div class="map-container" id="profileMapContainer">
+          <div id="profileMap" style="width:100%;height:100%;"></div>
+        </div>
+        <small style="color:var(--text-secondary);">Faites glisser le marqueur pour ajuster</small>
+      </div>
+      <button class="btn btn-primary" id="profileSave">Enregistrer</button>
+      <button class="btn btn-outline" style="margin-top:8px;" id="profileClose">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Address Edit Modal (for recap) -->
+  <div class="modal-overlay" id="addressModalOverlay">
+    <div class="modal" id="addressModal">
+      <h2>Modifier l'adresse</h2>
+      <div class="form-group">
+        <label for="addrQuartier">Quartier / Commune</label>
+        <input type="text" id="addrQuartier" placeholder="Ex: Cocody">
+      </div>
+      <div class="form-group">
+        <label for="addrRue">Rue / Lot</label>
+        <input type="text" id="addrRue" placeholder="Ex: Rue 12">
+      </div>
+      <div class="form-group">
+        <label for="addrIndications">Indications supplémentaires</label>
+        <textarea id="addrIndications" placeholder="Couleur du portail, bâtiment..."></textarea>
+      </div>
+      <button class="btn btn-primary" id="addressSave">Appliquer</button>
+      <button class="btn btn-outline" style="margin-top:8px;" id="addressClose">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Screen: Commander -->
+  <div class="screen active" id="screenCommander">
+    <button class="gear-btn" id="gearBtn" aria-label="Profil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <h1>Commander</h1>
+
+    <!-- Quick Order -->
+    <div class="quick-order" id="quickOrder"></div>
+
+    <!-- Brand toggle -->
+    <button class="brand-toggle" id="brandToggle">Choisir une marque →</button>
+    <div class="brand-section" id="brandSection">
+      <div class="size-tabs">
+        <button class="size-tab active" data-size="B6">B6 — 6 kg</button>
+        <button class="size-tab" data-size="B12">B12 — 12,5 kg</button>
+      </div>
+      <div class="brand-grid" id="brandGrid"></div>
+      <button class="brand-toggle" style="margin-top:var(--spacing-sm);" id="brandHide">Masquer</button>
+    </div>
+
+    <!-- Cart summary mini -->
+    <div id="cartMini" style="display:none; margin-top:var(--spacing-md);">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="cartMiniText">Panier: 0 article(s)</span>
+        <button class="btn btn-primary" style="width:auto;padding:8px 16px;" id="goToRecap">Voir le récapitulatif →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Récapitulatif -->
+  <div class="screen" id="screenRecap">
+    <button class="btn btn-outline" style="width:auto;padding:8px 16px;margin-bottom:16px;" id="backToShop">← Retour</button>
+    <h1>Récapitulatif</h1>
+    <div class="card" id="recapItems"></div>
+    <div class="card" id="recapTypeCommande">
+      <div class="card-title">✅ Type de commande</div>
+      <div class="radio-group" id="exchangeRadioGroup"></div>
+      <div class="helper-text" id="exchangeHelper">Veuillez sélectionner un type de commande</div>
+    </div>
+    <div class="card" id="recapAddress">
+      <div class="card-title">📍 Livraison</div>
+      <div id="recapAddressText"></div>
+      <div id="recapMapLink" style="margin-top:4px;"></div>
+      <button class="btn btn-outline" style="width:auto;padding:6px 12px;margin-top:8px;font-size:var(--font-xs);" id="editAddressBtn">Modifier</button>
+    </div>
+    <div class="total-section" id="recapTotals"></div>
+    <button class="btn btn-whatsapp" id="commanderBtn" disabled>Commander via WhatsApp</button>
+  </div>
+
+  <!-- Screen: Confirmation -->
+  <div class="screen" id="screenConfirm">
+    <div style="text-align:center;padding:var(--spacing-lg) 0;">
+      <span style="font-size:48px;">✅</span>
+      <h2>Commande envoyée !</h2>
+    </div>
+    <div class="card" id="confirmOrderSummary"></div>
+    <div class="card">
+      <div class="card-title">🕐 Livraison estimée</div>
+      <div id="confirmEstimate"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💳 Paiement Wave</div>
+      <div id="confirmWaveDetails"></div>
+      <button class="btn btn-outline" style="margin-top:8px;width:auto;padding:8px 16px;font-size:var(--font-xs);" id="copyWaveBtn">📋 Copier le numéro</button>
+    </div>
+    <button class="btn btn-whatsapp active" id="jaiPayeBtn" style="margin-bottom:8px;">J'ai effectué le paiement</button>
+    <button class="btn btn-outline" id="backToHomeBtn">Retour à l'accueil</button>
+  </div>
+
+  <!-- Screen: Historique -->
+  <div class="screen" id="screenHistorique">
+    <h1>Historique</h1>
+    <div id="historyList"></div>
+    <div class="empty-state" id="historyEmpty">
+      <div class="emoji">🛢️</div>
+      <p>Aucune commande pour le moment</p>
+      <button class="btn btn-primary" id="goToCommanderFromEmpty" style="width:auto;display:inline-block;padding:10px 24px;">Passer ma première commande</button>
+    </div>
+  </div>
+
+  <!-- Screen: Order Detail -->
+  <div class="screen" id="screenOrderDetail">
+    <button class="btn btn-outline" style="width:auto;padding:8px 16px;margin-bottom:16px;" id="backToHistory">← Retour</button>
+    <h1>Détail commande</h1>
+    <div id="orderDetailContent"></div>
+  </div>
+
+  <!-- Screen: Support -->
+  <div class="screen" id="screenSupport">
+    <h1>Support</h1>
+    <ul class="support-list" id="supportList"></ul>
+    <button class="btn btn-whatsapp active" id="contactSupportBtn" style="margin-top:var(--spacing-md);">💬 Nous contacter via WhatsApp</button>
+  </div>
+
+  <!-- Tab Bar -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-screen="screenCommander" id="tabCommander">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>Commander</span>
+    </button>
+    <button class="tab-btn" data-screen="screenHistorique" id="tabHistorique">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Historique</span>
+    </button>
+    <button class="tab-btn" data-screen="screenSupport" id="tabSupport">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Support</span>
+    </button>
+  </nav>
+
+  <script>
+    // ──────────────────────────────────────
+    // CONFIG (loaded from config.json)
+    // ──────────────────────────────────────
+    const DEFAULT_CONFIG = {
+      version: "1.0.0",
+      B6: { price: 2500, weight: "6 kg", label: "B6" },
+      B12: { price: 4500, weight: "12,5 kg", label: "B12" },
+      deliveryFee: 1000,
+      deliveryEstimate: "Aujourd'hui avant 18h",
+      deliveryNote: "Les commandes après 17h seront livrées demain.",
+      waveNumber: "05 XX XX XX XX",
+      whatsappNumber: "225XXXXXXXXXX",
+      supportHours: "Lun-Sam : 8h-17h",
+      deliveryZones: "Abidjan et environs",
+      brands: [
+        { id: "total", name: "Total", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=200&h=200&fit=crop" },
+        { id: "shell", name: "Shell", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=200&h=200&fit=crop" },
+        { id: "oilibya", name: "Oilibya", image: "https://images.unsplash.com/photo-1581092335871-4c7b80f83b6b?w=200&h=200&fit=crop" },
+        { id: "petroci", name: "Petroci", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=200&h=200&fit=crop" },
+        { id: "ivogaz", name: "Ivogaz", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=200&h=200&fit=crop" },
+        { id: "sir", name: "SIR", image: "https://images.unsplash.com/photo-1581092335871-4c7b80f83b6b?w=200&h=200&fit=crop" }
+      ]
+    };
+
+    let CONFIG = { ...DEFAULT_CONFIG };
+
+    // ──────────────────────────────────────
+    // STATE
+    // ──────────────────────────────────────
+    let cart = [];                 // { brandId, brandName, size: 'B6'|'B12', qty, price }
+    let currentSheetItem = null;  // { brandId, brandName, size, price, image }
+    let sheetQty = 1;
+    let activeSizeTab = 'B6';
+    let profile = {};             // { name, phone, quartier, rue, indications, lat, lng }
+    let orders = [];              // [{ id, date, items, typeCommande, address, total, status }]
+    let pendingOrder = null;      // saved for offline queue
+    let recapAddressEditable = {};
+
+    // ──────────────────────────────────────
+    // DOM REFS
+    // ──────────────────────────────────────
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    const offlineBanner = $('#offlineBanner');
+    const toast = $('#toast');
+    const sheetOverlay = $('#sheetOverlay');
+    const bottomSheet = $('#bottomSheet');
+    const sheetBrandImg = $('#sheetBrandImg');
+    const sheetBrandName = $('#sheetBrandName');
+    const sheetBrandPrice = $('#sheetBrandPrice');
+    const qtyValue = $('#qtyValue');
+    const sheetAddBtn = $('#sheetAddBtn');
+
+    const screens = {
+      commander: $('#screenCommander'),
+      recap: $('#screenRecap'),
+      confirm: $('#screenConfirm'),
+      historique: $('#screenHistorique'),
+      orderDetail: $('#screenOrderDetail'),
+      support: $('#screenSupport')
+    };
+
+    const tabBtns = $$('.tab-btn');
+
+    // ──────────────────────────────────────
+    // LOAD CONFIG
+    // ──────────────────────────────────────
+    async function loadConfig() {
+      try {
+        const resp = await fetch('config.json', { cache: 'no-cache' });
+        if (resp.ok) {
+          const fresh = await resp.json();
+          CONFIG = { ...DEFAULT_CONFIG, ...fresh };
+          if (fresh.version && fresh.version !== localStorage.getItem('configVersion')) {
+            localStorage.setItem('configVersion', fresh.version);
+            showToast('Mise à jour disponible');
+          }
+        }
+      } catch (e) {
+        // Use default config if offline
+        console.log('Using default config');
+      }
+    }
+
+    // ──────────────────────────────────────
+    // LOCAL STORAGE
+    // ──────────────────────────────────────
+    function loadState() {
+      try {
+        const p = localStorage.getItem('gasorder_profile');
+        if (p) profile = JSON.parse(p);
+        const o = localStorage.getItem('gasorder_orders');
+        if (o) orders = JSON.parse(o);
+        const c = localStorage.getItem('gasorder_cart');
+        if (c) cart = JSON.parse(c);
+        const pq = localStorage.getItem('gasorder_pending');
+        if (pq) pendingOrder = JSON.parse(pq);
+        const bv = localStorage.getItem('gasorder_brandVisible');
+        if (bv === 'true') $('#brandSection').classList.add('open');
+      } catch (e) {
+        // reset
+      }
+    }
+    function saveProfile() {
+      localStorage.setItem('gasorder_profile', JSON.stringify(profile));
+    }
+    function saveOrders() {
+      localStorage.setItem('gasorder_orders', JSON.stringify(orders));
+    }
+    function saveCart() {
+      localStorage.setItem('gasorder_cart', JSON.stringify(cart));
+    }
+    function savePending() {
+      if (pendingOrder) {
+        localStorage.setItem('gasorder_pending', JSON.stringify(pendingOrder));
+      } else {
+        localStorage.removeItem('gasorder_pending');
+      }
+    }
+
+    // ──────────────────────────────────────
+    // NAVIGATION
+    // ──────────────────────────────────────
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      if (screens[name]) screens[name].classList.add('active');
+      tabBtns.forEach(b => b.classList.remove('active'));
+      const tabMap = { commander: 'tabCommander', historique: 'tabHistorique', support: 'tabSupport', recap: null, confirm: null, orderDetail: null };
+      const tabId = tabMap[name];
+      if (tabId) {
+        const tab = document.getElementById(tabId);
+        if (tab) tab.classList.add('active');
+      }
+      // Special cases
+      if (name === 'commander') updateCommanderScreen();
+      if (name === 'historique') updateHistoriqueScreen();
+      if (name === 'recap') updateRecapScreen();
+      if (name === 'support') updateSupportScreen();
+      window.scrollTo(0, 0);
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const screenName = btn.dataset.screen.replace('screen','').toLowerCase();
+        const nameMap = { screencommander: 'commander', screenhistorique: 'historique', screensupport: 'support' };
+        showScreen(nameMap[screenName] || 'commander');
+      });
+    });
+
+    // ──────────────────────────────────────
+    // TOAST
+    // ──────────────────────────────────────
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    // ──────────────────────────────────────
+    // CART BADGE
+    // ──────────────────────────────────────
+    function updateCartBadge() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const badge = $('#cartBadge') || createCartBadge();
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.add('visible');
+      } else {
+        badge.classList.remove('visible');
+      }
+      // Show/hide mini cart on commander
+      const mini = $('#cartMini');
+      if (mini) {
+        mini.style.display = count > 0 ? 'block' : 'none';
+        $('#cartMiniText').textContent = `Panier: ${count} article(s) — ${formatPrice(cartTotal())}`;
+      }
+    }
+    function createCartBadge() {
+      const tab = $('#tabCommander');
+      const wrap = document.createElement('span');
+      wrap.className = 'cart-icon-wrap';
+      const svg = tab.querySelector('svg');
+      svg.parentNode.insertBefore(wrap, svg);
+      wrap.appendChild(svg);
+      const badge = document.createElement('span');
+      badge.className = 'cart-badge';
+      badge.id = 'cartBadge';
+      wrap.appendChild(badge);
+      return badge;
+    }
+    function bounceBadge() {
+      const badge = $('#cartBadge');
+      if (!badge) return;
+      badge.classList.remove('bounce');
+      void badge.offsetWidth;
+      badge.classList.add('bounce');
+    }
+
+    // ──────────────────────────────────────
+    // CART LOGIC
+    // ──────────────────────────────────────
+    function cartTotal() {
+      return cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    }
+    function addToCart(item) {
+      const existing = cart.find(i => i.brandId === item.brandId && i.size === item.size);
+      if (existing) {
+        existing.qty += item.qty;
+      } else {
+        cart.push({ ...item });
+      }
+      saveCart();
+      updateCartBadge();
+      bounceBadge();
+      showToast('Ajouté ✓');
+    }
+
+    // ──────────────────────────────────────
+    // FORMAT HELPERS
+    // ──────────────────────────────────────
+    function formatPrice(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' F';
+    }
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' — ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+    function generateOrderId() {
+      return 'CMD-' + Date.now().toString(36).toUpperCase();
+    }
+
+    // ──────────────────────────────────────
+    // COMMANDER SCREEN
+    // ──────────────────────────────────────
+    function updateCommanderScreen() {
+      renderQuickOrder();
+      renderBrandGrid();
+      updateCartBadge();
+      // cart mini
+      const mini = $('#cartMini');
+      if (!mini) {
+        const m = document.createElement('div');
+        m.id = 'cartMini';
+        m.style.cssText = 'display:none;margin-top:var(--spacing-md);';
+        m.innerHTML = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><span id="cartMiniText">Panier: 0 article(s)</span><button class="btn btn-primary" style="width:auto;padding:8px 16px;" id="goToRecap">Voir le récapitulatif →</button></div>`;
+        screens.commander.appendChild(m);
+        $('#goToRecap').addEventListener('click', () => showScreen('recap'));
+      }
+      updateCartBadge();
+    }
+
+    function renderQuickOrder() {
+      const container = $('#quickOrder');
+      const sizes = [
+        { key: 'B6', ...CONFIG.B6, popular: false },
+        { key: 'B12', ...CONFIG.B12, popular: true }
+      ];
+      container.innerHTML = sizes.map(s => `
+        <div class="quick-card" data-size="${s.key}">
+          ${s.popular ? '<span class="popular-badge">Populaire</span>' : ''}
+          <div class="size-icon">🛢️</div>
+          <div class="weight">${s.weight}</div>
+          <div class="price">${formatPrice(s.price)}</div>
+        </div>
+      `).join('');
+      container.querySelectorAll('.quick-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const size = card.dataset.size;
+          cart = [{ brandId: null, brandName: null, size, qty: 1, price: CONFIG[size].price }];
+          saveCart();
+          showScreen('recap');
+        });
+      });
+    }
+
+    function renderBrandGrid() {
+      const grid = $('#brandGrid');
+      const selectedSize = activeSizeTab;
+      const brands = CONFIG.brands;
+      grid.innerHTML = brands.map(b => `
+        <div class="brand-card" data-brand-id="${b.id}" data-size="${selectedSize}">
+          <div class="img-container">
+            <div class="skeleton"></div>
+            <img src="${b.image}" alt="${b.name}" loading="lazy" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';" onerror="this.style.display='none'; this.previousElementSibling.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback-initial" style="display:none;">${b.name.charAt(0)}</div>
+          </div>
+          <div class="info">
+            <div class="brand-name">${b.name}</div>
+            <div class="brand-price">${formatPrice(CONFIG[selectedSize].price)}</div>
+          </div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.brand-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const brandId = card.dataset.brandId;
+          const size = card.dataset.size;
+          const brand = CONFIG.brands.find(b => b.id === brandId);
+          openBrandSheet(brand, size);
+        });
+      });
+    }
+
+    function openBrandSheet(brand, size) {
+      currentSheetItem = {
+        brandId: brand.id,
+        brandName: brand.name,
+        size: size,
+        price: CONFIG[size].price,
+        image: brand.image
+      };
+      sheetQty = 1;
+      qtyValue.textContent = '1';
+      sheetBrandImg.src = brand.image;
+      sheetBrandImg.onerror = () => { sheetBrandImg.style.display = 'none'; };
+      sheetBrandImg.onload = () => { sheetBrandImg.style.display = 'block'; };
+      sheetBrandImg.style.display = 'block';
+      sheetBrandName.textContent = brand.name + ' — ' + size;
+      sheetBrandPrice.textContent = formatPrice(CONFIG[size].price) + ' / unité';
+      sheetOverlay.classList.add('open');
+      bottomSheet.classList.add('open');
+    }
+
+    function closeSheet() {
+      sheetOverlay.classList.remove('open');
+      bottomSheet.classList.remove('open');
+      currentSheetItem = null;
+    }
+
+    $('#sheetClose').addEventListener('click', closeSheet);
+    sheetOverlay.addEventListener('click', closeSheet);
+    $('#qtyMinus').addEventListener('click', () => {
+      if (sheetQty > 1) { sheetQty--; qtyValue.textContent = sheetQty; }
+    });
+    $('#qtyPlus').addEventListener('click', () => {
+      sheetQty++; qtyValue.textContent = sheetQty;
+    });
+    $('#sheetAddBtn').addEventListener('click', () => {
+      if (!currentSheetItem) return;
+      addToCart({ ...currentSheetItem, qty: sheetQty });
+      closeSheet();
+    });
+
+    // Brand toggle
+    $('#brandToggle').addEventListener('click', () => {
+      $('#brandSection').classList.add('open');
+      localStorage.setItem('gasorder_brandVisible', 'true');
+      renderBrandGrid();
+    });
+    $('#brandHide').addEventListener('click', () => {
+      $('#brandSection').classList.remove('open');
+      localStorage.setItem('gasorder_brandVisible', 'false');
+    });
+
+    // Size tabs
+    $$('.size-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        $$('.size-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeSizeTab = tab.dataset.size;
+        renderBrandGrid();
+      });
+    });
+
+    // Gear button
+    $('#gearBtn').addEventListener('click', openProfileModal);
+
+    // Cart mini go to recap
+    document.addEventListener('click', (e) => {
+      if (e.target.id === 'goToRecap') showScreen('recap');
+    });
+
+    // ──────────────────────────────────────
+    // RECAP SCREEN
+    // ──────────────────────────────────────
+    function updateRecapScreen() {
+      if (cart.length === 0) {
+        showScreen('commander');
+        return;
+      }
+      renderRecapItems();
+      renderRecapExchange();
+      renderRecapAddress();
+      renderRecapTotals();
+      updateCommanderBtn();
+    }
+
+    function renderRecapItems() {
+      const container = $('#recapItems');
+      container.innerHTML = `
+        <div class="card-title">📋 Articles</div>
+        ${cart.map(i => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
+            <span>${i.brandName || 'Sans marque'} · ${i.size} × ${i.qty}</span>
+            <span>${formatPrice(i.price * i.qty)}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderRecapExchange() {
+      const container = $('#exchangeRadioGroup');
+      const itemsList = cart.map(i => `${i.brandName || 'Sans marque'} — ${i.size} (${CONFIG[i.size].weight})`).join(', ');
+      container.innerHTML = `
+        <label>
+          <input type="radio" name="exchange" value="echange" data-type="echange">
+          Échange — J'ai une bouteille vide à échanger (${itemsList})
+        </label>
+        <label>
+          <input type="radio" name="exchange" value="pas-de-bouteille" data-type="pas-de-bouteille">
+          Pas de bouteille vide
+        </label>
+      `;
+      container.querySelectorAll('input').forEach(radio => {
+        radio.addEventListener('change', updateCommanderBtn);
+      });
+    }
+
+    function renderRecapAddress() {
+      const container = $('#recapAddressText');
+      const mapLink = $('#recapMapLink');
+      recapAddressEditable = {
+        quartier: profile.quartier || '',
+        rue: profile.rue || '',
+        indications: profile.indications || ''
+      };
+      if (profile.quartier) {
+        container.textContent = [profile.quartier, profile.rue, profile.indications].filter(Boolean).join(', ');
+      } else {
+        container.textContent = 'Aucune adresse enregistrée. Veuillez modifier.';
+      }
+      if (profile.lat && profile.lng) {
+        mapLink.innerHTML = `<a href="https://maps.google.com/?q=${profile.lat},${profile.lng}" target="_blank" rel="noopener" style="color:var(--primary);font-size:var(--font-sm);">🗺️ Voir la position</a>`;
+      } else {
+        mapLink.innerHTML = '';
+      }
+    }
+
+    function renderRecapTotals() {
+      const container = $('#recapTotals');
+      const subTotal = cartTotal();
+      const delivery = CONFIG.deliveryFee;
+      const total = subTotal + delivery;
+      container.innerHTML = `
+        <div class="total-row"><span>Sous-total</span><span>${formatPrice(subTotal)}</span></div>
+        <div class="total-row"><span>Livraison</span><span>${formatPrice(delivery)}</span></div>
+        <div class="total-row final"><span>TOTAL</span><span>${formatPrice(total)}</span></div>
+      `;
+    }
+
+    function updateCommanderBtn() {
+      const btn = $('#commanderBtn');
+      const helper = $('#exchangeHelper');
+      const selected = document.querySelector('input[name="exchange"]:checked');
+      if (selected) {
+        btn.classList.add('active');
+        btn.disabled = false;
+        helper.style.display = 'none';
+      } else {
+        btn.classList.remove('active');
+        btn.disabled = true;
+        helper.style.display = 'block';
+      }
+    }
+
+    $('#commanderBtn').addEventListener('click', () => {
+      const selected = document.querySelector('input[name="exchange"]:checked');
+      if (!selected) return;
+      const typeCommande = selected.value;
+
+      // Build order
+      const order = {
+        id: generateOrderId(),
+        date: new Date().toISOString(),
+        items: [...cart],
+        typeCommande: typeCommande,
+        address: { ...recapAddressEditable, lat: profile.lat, lng: profile.lng },
+        total: cartTotal() + CONFIG.deliveryFee,
+        status: 'envoye'
+      };
+
+      // Send via WhatsApp
+      const message = buildWhatsAppMessage(order);
+      sendWhatsApp(message, order);
+    });
+
+    function buildWhatsAppMessage(order) {
+      let msg = `🛢️ *Nouvelle commande GasOrder*\n\n`;
+      msg += `📋 *Commande:* ${order.id}\n`;
+      msg += `📅 *Date:* ${formatDate(order.date)}\n\n`;
+      msg += `*Articles:*\n`;
+      order.items.forEach(i => {
+        msg += `  • ${i.brandName || 'Sans marque'} — ${i.size} (${CONFIG[i.size].weight}) × ${i.qty} = ${formatPrice(i.price * i.qty)}\n`;
+      });
+      msg += `\n🚚 *Livraison:* ${formatPrice(CONFIG.deliveryFee)}\n`;
+      msg += `💰 *Total:* ${formatPrice(order.total)}\n\n`;
+      if (order.typeCommande === 'echange') {
+        msg += `✅ *Échange:* Bouteille vide disponible\n`;
+      } else {
+        msg += `⚠️ *Pas de bouteille vide* — Merci de me contacter si nécessaire.\n`;
+      }
+      msg += `\n📍 *Adresse:* ${[order.address.quartier, order.address.rue, order.address.indications].filter(Boolean).join(', ') || 'Voir profil'}`;
+      if (order.address.lat && order.address.lng) {
+        msg += `\n🗺️ Position: https://maps.google.com/?q=${order.address.lat},${order.address.lng}`;
+      }
+      if (profile.name) msg += `\n👤 *Client:* ${profile.name}`;
+      if (profile.phone) msg += `\n📞 *Tél:* ${profile.phone}`;
+      return msg;
+    }
+
+    function sendWhatsApp(message, order) {
+      // Show loading
+      const btn = $('#commanderBtn');
+      const originalText = btn.textContent;
+      btn.innerHTML = '<span class="btn-loading"><span class="spinner"></span> Préparation du message...</span>';
+      btn.disabled = true;
+
+      const encoded = encodeURIComponent(message);
+      const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encoded}`;
+
+      // Save order
+      orders.unshift(order);
+      saveOrders();
+
+      // Clear cart
+      cart = [];
+      saveCart();
+      updateCartBadge();
+
+      // Update confirm screen
+      updateConfirmScreen(order);
+
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('active');
+        btn.disabled = false;
+        document.querySelector('input[name="exchange"]').checked = false;
+        document.querySelectorAll('input[name="exchange"]').forEach(r => r.checked = false);
+        updateCommanderBtn();
+
+        // Try opening WhatsApp
+        window.open(waUrl, '_blank');
+
+        // Fallback detection
+        setTimeout(() => {
+          if (!document.hidden) {
+            // WhatsApp likely didn't open
+            showWhatsAppFallback(message, waUrl);
+          }
+        }, 3000);
+
+        showScreen('confirm');
+      }, 1500);
+    }
+
+    function showWhatsAppFallback(message, waUrl) {
+      const fallbackDiv = document.createElement('div');
+      fallbackDiv.className = 'card';
+      fallbackDiv.style.marginTop = 'var(--spacing-md)';
+      fallbackDiv.innerHTML = `
+        <div class="card-title">⚠️ WhatsApp ne s'est pas ouvert ?</div>
+        <button class="btn btn-outline" id="copyMsgBtn" style="width:auto;padding:8px 16px;font-size:var(--font-xs);margin-bottom:8px;">📋 Copier le message</button>
+        <p style="font-size:var(--font-xs);color:var(--text-secondary);">Veuillez envoyer ce message au <strong>${CONFIG.whatsappNumber}</strong> manuellement.</p>
+      `;
+      const confirmScreen = screens.confirm;
+      const existing = confirmScreen.querySelector('#whatsappFallback');
+      if (existing) existing.remove();
+      fallbackDiv.id = 'whatsappFallback';
+      confirmScreen.insertBefore(fallbackDiv, $('#backToHomeBtn'));
+      $('#copyMsgBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(message).then(() => showToast('Message copié !'));
+      });
+    }
+
+    // ──────────────────────────────────────
+    // CONFIRM SCREEN
+    // ──────────────────────────────────────
+    function updateConfirmScreen(order) {
+      $('#confirmOrderSummary').innerHTML = `
+        <div class="card-title">📋 Récapitulatif</div>
+        ${order.items.map(i => `
+          <div style="display:flex;justify-content:space-between;padding:2px 0;">
+            <span>${i.brandName || 'Sans marque'} · ${i.size} × ${i.qty}</span>
+            <span>${formatPrice(i.price * i.qty)}</span>
+          </div>
+        `).join('')}
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:4px;border-top:1px solid var(--border);padding-top:4px;">
+          <span>Total</span><span>${formatPrice(order.total)}</span>
+        </div>
+      `;
+      $('#confirmEstimate').textContent = CONFIG.deliveryEstimate || 'Voir avec le livreur';
+      $('#confirmWaveDetails').innerHTML = `
+        <p>Numéro: <strong>${CONFIG.waveNumber}</strong></p>
+        <p>Montant: <strong>${formatPrice(order.total)}</strong></p>
+      `;
+      // Store current order for "J'ai payé"
+      screens.confirm.dataset.orderId = order.id;
+    }
+
+    $('#copyWaveBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(CONFIG.waveNumber).then(() => showToast('Numéro copié !'));
+    });
+
+    $('#jaiPayeBtn').addEventListener('click', () => {
+      const orderId = screens.confirm.dataset.orderId;
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = 'paye';
+        saveOrders();
+        const msg = `✅ Bonjour, je confirme le paiement Wave de ${formatPrice(order.total)} pour la commande ${order.id}. Merci !`;
+        window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+        showToast('Confirmation envoyée !');
+      }
+    });
+
+    $('#backToHomeBtn').addEventListener('click', () => showScreen('commander'));
+
+    // ──────────────────────────────────────
+    // ADDRESS EDIT MODAL
+    // ──────────────────────────────────────
+    $('#editAddressBtn').addEventListener('click', () => {
+      $('#addrQuartier').value = recapAddressEditable.quartier || '';
+      $('#addrRue').value = recapAddressEditable.rue || '';
+      $('#addrIndications').value = recapAddressEditable.indications || '';
+      $('#addressModalOverlay').classList.add('open');
+    });
+    $('#addressSave').addEventListener('click', () => {
+      recapAddressEditable.quartier = $('#addrQuartier').value;
+      recapAddressEditable.rue = $('#addrRue').value;
+      recapAddressEditable.indications = $('#addrIndications').value;
+      profile.quartier = recapAddressEditable.quartier;
+      profile.rue = recapAddressEditable.rue;
+      profile.indications = recapAddressEditable.indications;
+      saveProfile();
+      renderRecapAddress();
+      $('#addressModalOverlay').classList.remove('open');
+    });
+    $('#addressClose').addEventListener('click', () => $('#addressModalOverlay').classList.remove('open'));
+    $('#addressModalOverlay').addEventListener('click', (e) => {
+      if (e.target === $('#addressModalOverlay')) $('#addressModalOverlay').classList.remove('open');
+    });
+
+    // ──────────────────────────────────────
+    // PROFILE MODAL
+    // ──────────────────────────────────────
+    function openProfileModal() {
+      $('#profileName').value = profile.name || '';
+      $('#profilePhone').value = profile.phone || '';
+      $('#profileQuartier').value = profile.quartier || '';
+      $('#profileRue').value = profile.rue || '';
+      $('#profileIndications').value = profile.indications || '';
+      $('#profileModalOverlay').classList.add('open');
+      setTimeout(initProfileMap, 200);
+    }
+    $('#profileSave').addEventListener('click', () => {
+      profile.name = $('#profileName').value;
+      profile.phone = $('#profilePhone').value;
+      profile.quartier = $('#profileQuartier').value;
+      profile.rue = $('#profileRue').value;
+      profile.indications = $('#profileIndications').value;
+      if (window._profileMarker) {
+        profile.lat = window._profileMarker.getLatLng().lat;
+        profile.lng = window._profileMarker.getLatLng().lng;
+      }
+      saveProfile();
+      $('#profileModalOverlay').classList.remove('open');
+      showToast('Profil enregistré');
+    });
+    $('#profileClose').addEventListener('click', () => $('#profileModalOverlay').classList.remove('open'));
+    $('#profileModalOverlay').addEventListener('click', (e) => {
+      if (e.target === $('#profileModalOverlay')) $('#profileModalOverlay').classList.remove('open');
+    });
+
+    function initProfileMap() {
+      if (typeof L === 'undefined') {
+        // Load Leaflet dynamically
+        if (!document.getElementById('leaflet-css')) {
+          const css = document.createElement('link');
+          css.id = 'leaflet-css';
+          css.rel = 'stylesheet';
+          css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          document.head.appendChild(css);
+        }
+        if (!document.getElementById('leaflet-js')) {
+          const js = document.createElement('script');
+          js.id = 'leaflet-js';
+          js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+          js.onload = initProfileMap;
+          document.head.appendChild(js);
+        }
+        return;
+      }
+      const mapEl = document.getElementById('profileMap');
+      if (!mapEl || mapEl._initialized) return;
+      mapEl._initialized = true;
+      mapEl.style.height = '200px';
+      const defaultLat = profile.lat || 5.336;
+      const defaultLng = profile.lng || -4.026;
+      const map = L.map(mapEl).setView([defaultLat, defaultLng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
+      const marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+      window._profileMarker = marker;
+      marker.on('dragend', () => {
+        const pos = marker.getLatLng();
+        profile.lat = pos.lat;
+        profile.lng = pos.lng;
+      });
+      setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    // ──────────────────────────────────────
+    // HISTORIQUE SCREEN
+    // ──────────────────────────────────────
+    function updateHistoriqueScreen() {
+      const list = $('#historyList');
+      const empty = $('#historyEmpty');
+      if (orders.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+        list.innerHTML = orders.map(o => {
+          const badgeClass = statusBadgeClass(o.status);
+          const badgeLabel = statusBadgeLabel(o.status);
+          const badgeIcon = statusBadgeIcon(o.status);
+          return `
+            <div class="order-item" data-order-id="${o.id}">
+              <div class="order-item-header">
+                <span class="order-item-date">${formatDate(o.date)}</span>
+                <span class="badge ${badgeClass}">${badgeIcon} ${badgeLabel}</span>
+              </div>
+              <div style="font-size:var(--font-sm);">${o.items.map(i => `${i.brandName || 'Sans marque'} · ${i.size} × ${i.qty}`).join(', ')}</div>
+              <div style="font-size:var(--font-sm);font-weight:600;">${formatPrice(o.total)}</div>
+            </div>
+          `;
+        }).join('');
+        list.querySelectorAll('.order-item').forEach(item => {
+          item.addEventListener('click', () => {
+            const orderId = item.dataset.orderId;
+            showOrderDetail(orderId);
+          });
+        });
+      }
+    }
+
+    function statusBadgeClass(status) {
+      const map = { envoye: 'badge-sent', paye: 'badge-paid', livre: 'badge-delivered', annule: 'badge-cancelled', en_attente: 'badge-pending' };
+      return map[status] || 'badge-pending';
+    }
+    function statusBadgeLabel(status) {
+      const map = { envoye: 'Envoyé', paye: 'Payé', livre: 'Livré', annule: 'Annulé', en_attente: 'En attente' };
+      return map[status] || status;
+    }
+    function statusBadgeIcon(status) {
+      const map = { envoye: '📤', paye: '✅', livre: '🏠', annule: '✕', en_attente: '🕐' };
+      return map[status] || '🕐';
+    }
+
+    $('#goToCommanderFromEmpty').addEventListener('click', () => showScreen('commander'));
+
+    // ──────────────────────────────────────
+    // ORDER DETAIL
+    // ──────────────────────────────────────
+    function showOrderDetail(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      const container = $('#orderDetailContent');
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">📋 Commande ${order.id}</div>
+          <div style="font-size:var(--font-sm);color:var(--text-secondary);margin-bottom:8px;">${formatDate(order.date)}</div>
+          <span class="badge ${statusBadgeClass(order.status)}">${statusBadgeIcon(order.status)} ${statusBadgeLabel(order.status)}</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Articles</div>
+          ${order.items.map(i => `
+            <div style="display:flex;justify-content:space-between;padding:2px 0;">
+              <span>${i.brandName || 'Sans marque'} · ${i.size} × ${i.qty}</span>
+              <span>${formatPrice(i.price * i.qty)}</span>
+            </div>
+          `).join('')}
+          <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:4px;border-top:1px solid var(--border);padding-top:4px;">
+            <span>Total</span><span>${formatPrice(order.total)}</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📍 Livraison</div>
+          <p>${[order.address.quartier, order.address.rue, order.address.indications].filter(Boolean).join(', ') || 'Non spécifiée'}</p>
+          ${order.address.lat ? `<a href="https://maps.google.com/?q=${order.address.lat},${order.address.lng}" target="_blank" rel="noopener" style="color:var(--primary);font-size:var(--font-sm);">🗺️ Voir la position</a>` : ''}
+        </div>
+        ${(order.status === 'envoye' || order.status === 'en_attente') ? `
+          <button class="btn btn-danger" id="cancelOrderBtn" style="margin-top:var(--spacing-md);">Annuler cette commande</button>
+        ` : ''}
+        <button class="btn btn-primary" id="reorderBtn" style="margin-top:var(--spacing-sm);">Commander à nouveau</button>
+      `;
+      showScreen('orderDetail');
+
+      const cancelBtn = $('#cancelOrderBtn');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          const msg = `Bonjour, je souhaite annuler ma commande ${order.id} de ${order.items.map(i => `${i.brandName || 'Sans marque'} ${i.size}`).join(', ')} passée le ${formatDate(order.date)}. Merci.`;
+          window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+          order.status = 'annule';
+          saveOrders();
+          showOrderDetail(orderId);
+          updateHistoriqueScreen();
+        });
+      }
+      $('#reorderBtn').addEventListener('click', () => {
+        cart = order.items.map(i => ({ ...i }));
+        saveCart();
+        updateCartBadge();
+        showScreen('recap');
+      });
+    }
+
+    $('#backToHistory').addEventListener('click', () => showScreen('historique'));
+
+    // ──────────────────────────────────────
+    // SUPPORT SCREEN
+    // ──────────────────────────────────────
+    function updateSupportScreen() {
+      $('#supportList').innerHTML = `
+        <li><span class="label">📞 Contact</span><span class="value">${CONFIG.whatsappNumber}</span></li>
+        <li><span class="label">🕐 Horaires de livraison</span><span class="value">${CONFIG.supportHours}</span></li>
+        <li><span class="label">📍 Zones desservies</span><span class="value">${CONFIG.deliveryZones}</span></li>
+        <li><span class="label">🛢️ B6 — 6 kg</span><span class="value">${formatPrice(CONFIG.B6.price)}</span></li>
+        <li><span class="label">🛢️ B12 — 12,5 kg</span><span class="value">${formatPrice(CONFIG.B12.price)}</span></li>
+        <li><span class="label">🚚 Frais de livraison</span><span class="value">${formatPrice(CONFIG.deliveryFee)}</span></li>
+        <li style="flex-direction:column;align-items:flex-start;">
+          <span class="label" style="margin-bottom:4px;">❓ Comment ça marche</span>
+          <ol style="font-size:var(--font-sm);padding-left:20px;color:var(--text-secondary);">
+            <li>Commandez votre gaz</li>
+            <li>Payez via Wave</li>
+            <li>Recevez votre livraison</li>
+          </ol>
+        </li>
+      `;
+    }
+    $('#contactSupportBtn').addEventListener('click', () => {
+      window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent('Bonjour, j\'ai besoin d\'aide concernant GasOrder.')}`, '_blank');
+    });
+
+    // ──────────────────────────────────────
+    // RECAP BACK BUTTON
+    // ──────────────────────────────────────
+    $('#backToShop').addEventListener('click', () => showScreen('commander'));
+
+    // ──────────────────────────────────────
+    // OFFLINE / ONLINE
+    // ──────────────────────────────────────
+    function setOffline(isOffline) {
+      if (isOffline) {
+        document.body.classList.add('offline');
+      } else {
+        document.body.classList.remove('offline');
+        // Process pending order
+        if (pendingOrder) {
+          const msg = buildWhatsAppMessage(pendingOrder);
+          sendWhatsAppFromPending(msg, pendingOrder);
+        }
+      }
+    }
+
+    function sendWhatsAppFromPending(message, order) {
+      orders.unshift(order);
+      saveOrders();
+      updateConfirmScreen(order);
+      pendingOrder = null;
+      savePending();
+      window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank');
+      showScreen('confirm');
+    }
+
+    window.addEventListener('online', () => setOffline(false));
+    window.addEventListener('offline', () => setOffline(true));
+
+    // Initial check
+    if (!navigator.onLine) {
+      setOffline(true);
+    }
+
+    // ──────────────────────────────────────
+    // INIT
+    // ──────────────────────────────────────
+    async function init() {
+      await loadConfig();
+      loadState();
+      updateCommanderScreen();
+      updateCartBadge();
+      if (pendingOrder) {
+        showToast('Une commande en attente va être envoyée...');
+      }
+    }
+
+    init();
+
+    // ──────────────────────────────────────
+    // SERVICE WORKER REGISTRATION
+    // ──────────────────────────────────────
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

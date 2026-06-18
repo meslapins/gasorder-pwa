@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "B6": { "price": 2500, "weight": "6 kg", "label": "B6" },
+  "B12": { "price": 4500, "weight": "12,5 kg", "label": "B12" },
+  "deliveryFee": 1000,
+  "deliveryEstimate": "Aujourd'hui avant 18h",
+  "deliveryNote": "Les commandes après 17h seront livrées demain.",
+  "waveNumber": "01 40 61 26 26",
+  "whatsappNumber": "2250555594859",
+  "supportHours": "Lun-Sam : 8h-17h",
+  "deliveryZones": "Abidjan et environs",
+  "brands": [
+    { "id": "total", "name": "Total", "image": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=200&h=200&fit=crop" },
+    { "id": "shell", "name": "Shell", "image": "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=200&h=200&fit=crop" },
+    { "id": "oilibya", "name": "Oilibya", "image": "https://images.unsplash.com/photo-1581092335871-4c7b80f83b6b?w=200&h=200&fit=crop" },
+    { "id": "petroci", "name": "Petroci", "image": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=200&h=200&fit=crop" },
+    { "id": "ivogaz", "name": "Ivogaz", "image": "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=200&h=200&fit=crop" },
+    { "id": "sir", "name": "SIR", "image": "https://images.unsplash.com/photo-1581092335871-4c7b80f83b6b?w=200&h=200&fit=crop" }
+  ]
+}
